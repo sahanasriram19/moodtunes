@@ -47,24 +47,6 @@
   box-shadow: var(--lift);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .log-card,
-  .song-history-card,
-  .session-history-card,
-  .playlist-card,
-  .pl-card {
-    transition: transform 0.25s var(--ease-out, ease), box-shadow 0.25s ease, border-color 0.25s ease;
-  }
-  .log-card:hover,
-  .song-history-card:hover,
-  .session-history-card:hover,
-  .playlist-card:hover,
-  .pl-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--lift-hover);
-  }
-}
-
 /* ── headings: calmer, with a hairline running after the day name ── */
 #logs-list .timeline-date,
 #timeline .timeline-date {
@@ -113,5 +95,84 @@ img { -webkit-user-drag: none; }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
-  .log-card:hover, .song-history-card:hover, .session-history-card:hover { transform: none; }
+}
+
+
+/* ═══ motion and consistency ═══════════════════════════════ */
+
+/* ── buttons: the same cursor and disabled look everywhere ── */
+:where(button, [role="button"], .recap-open-btn) { cursor: pointer; }
+:where(button:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: 0.5; }
+
+/* ── small buttons get a bigger tap area on touch screens, without looking any different ── */
+@media (pointer: coarse) {
+  :is(.edit-note-btn, .add-note-btn, .manage-moods-btn, .delete-btn, .trash-btn, .help-btn, .mc-arrow, .session-song-delete, .sx-close) {
+    position: relative;
+  }
+  :is(.edit-note-btn, .add-note-btn, .manage-moods-btn, .delete-btn, .trash-btn, .help-btn, .mc-arrow, .session-song-delete, .sx-close)::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+}
+
+/* ── a dim grey on the stats page that was just under the readable limit ── */
+.top-song-num { color: #9a90b4; }
+
+/* ── "saved": a small tick pops on a song the moment you log it ── */
+.log-card.just-logged { position: relative; }
+.log-card.just-logged::after {
+  content: '✓';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #1db954;
+  color: #04170b;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px -2px rgba(29, 185, 84, 0.6);
+  animation: fin-tick 1.9s var(--ease-out, ease) both;
+  pointer-events: none;
+}
+@keyframes fin-tick {
+  0%   { transform: scale(0) rotate(-40deg); opacity: 0; }
+  18%  { transform: scale(1.2) rotate(0); opacity: 1; }
+  30%  { transform: scale(1); }
+  80%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.6); opacity: 0; }
+}
+
+/* ── the two-week line graph draws itself in (js/finish.js marks the lines) ── */
+.stats-graph polyline[data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fin-draw 1.4s var(--ease-out, ease) 0.25s forwards;
+}
+@keyframes fin-draw { to { stroke-dashoffset: 0; } }
+
+/* ── history days and session cards rise gently as you scroll to them (browsers that support it) ── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #timeline .day-box,
+    #sessions-list .session-history-card,
+    .song-history-card {
+      animation: fin-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+    @keyframes fin-rise {
+      from { opacity: 0; translate: 0 22px; }
+      to   { opacity: 1; translate: 0 0; }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-card.just-logged::after { animation-duration: 0.01s; }
+  .stats-graph polyline[data-draw] { animation: none; stroke-dashoffset: 0; }
 }

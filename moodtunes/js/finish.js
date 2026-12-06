@@ -39,6 +39,36 @@
     }
     function schedule() { if (!queued) { queued = true; setTimeout(scan, 60); } }
 
-    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    // ── numbers in the "40 plays of 12 songs…" sentences count up once ──
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function countUp(el) {
+        if (el.dataset.counted) return;
+        el.dataset.counted = '1';
+        var to = parseInt(el.textContent, 10);
+        if (reduce || !(to > 1)) return;
+        var t0 = performance.now(), ms = 900;
+        el.textContent = '0';
+        (function tick(now) {
+            var p = Math.min(1, (now - t0) / ms);
+            el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+            if (p < 1 && el.isConnected) requestAnimationFrame(tick); else el.textContent = to;
+        })(t0);
+    }
+
+    // ── mark the graph lines so the stylesheet can draw them in ──
+    function drawLines() {
+        [].forEach.call(document.querySelectorAll('.stats-graph polyline:not([data-draw])'), function(l) {
+            l.setAttribute('pathLength', '1');
+            l.setAttribute('data-draw', '');
+        });
+    }
+
+    function sweep() {
+        [].forEach.call(document.querySelectorAll('.ss-num'), countUp);
+        drawLines();
+    }
+
+    new MutationObserver(function() { schedule(); sweep(); }).observe(document.body, { childList: true, subtree: true });
     schedule();
+    sweep();
 })();
