@@ -4,15 +4,19 @@ A music mood journal that connects to your Spotify account. Log songs by how the
 
 Built as a personal portfolio project to explore full-stack development with real-world API integrations.
 
+Live: frontend on Vercel, backend on Render, database on TiDB Cloud (MySQL-compatible).
+
 ---
 
 ## Features
 
 ### Journal
-- Pick a mood (happy, sad, hype, heartbreak, nostalgic, focused, chill) and search for songs via Spotify
+- Pick a mood (happy, sad, hype, heartbreak, nostalgic, focused, chill, or your own custom moods) and search for songs via Spotify
+- Add your own moods with a name and emoji, or hide any you don't use ("manage moods")
 - Log songs under that mood with an optional personal note about how you're feeling
 - View your recently played tracks with timestamps and play counts
 - Play counts automatically sync from Spotify when you return to the app
+- "On this day" card shows what you were listening to a week, month or year ago (laptop and tablet; on phones it lives on the stats page)
 
 ### Playlists
 - Songs are automatically grouped into mood-based playlists
@@ -35,15 +39,31 @@ Built as a personal portfolio project to explore full-stack development with rea
 - Full timeline of logged songs grouped by date
 - Session history with the ability to delete sessions or individual songs
 - Filter the timeline by mood and by date (last 7 / 30 days, this month, or your own dates)
+- A "with note" option at the top of the date dropdown shows only the songs you wrote a note on
+- Search any song to see every day you listened to it
 
 ### Monthly recap
 - A card on the stats page sums up each month: plays, songs, days, your main mood and how the month split between moods, your top 3 songs, when you listened most and your busiest day
 - Arrows step back through earlier months
 - "Save as image" makes a 1080 × 1350 picture to share (share sheet on phones, download on computers)
 
+### Year-end wrapped
+- A "wrapped" button on the stats page opens your year as full-screen story slides, in the style of Spotify Wrapped
+- 12 slides: totals, your main mood, how your mood moved month by month, song of the year, top 5 songs, top artist, when you listen most, longest streak and busiest day, one of your own notes, your listener type (night owl, early bird, mood chameleon, loyalist, explorer, streaker...), and a summary card
+- Tap right / left (or use the arrow keys) to move, hold to pause, swipe on phones
+- "Save image" makes a 1080 × 1920 story-sized picture to share; years with data can be switched on the last slide
+- Built from the same per-day data as the stats page, so it needs no extra backend
+
 ### Daily check-in
 - Turn on a daily reminder in the profile menu and pick a time
 - It comes every day at that time (if you've already logged songs that day, it says how many)
+
+### Look and feel
+- Four themes (default violet, warm editorial, deep ocean, clean light), saved per account
+- Responsive on phones (bottom tab bar), tablets and small laptops (two-column journal from 900px)
+- Soft depth on cards, album-art colour glow on song covers, count-up numbers, a drawn-in mood graph, a "saved" tick when you log a song, smooth button presses on touch, and page-to-page fades
+- Respects "reduce motion" and has a clear keyboard focus ring
+- Installable as an app (service worker + manifest) with an offline page
 
 ### Spotify integration
 - OAuth login connects your real Spotify account
@@ -58,9 +78,14 @@ Built as a personal portfolio project to explore full-stack development with rea
 - Spotify Web API (Client Credentials flow for search, OAuth for user data)
 - Last.fm API for music recommendations
 
+**Hosting**
+- Frontend: Vercel (static)
+- Backend: Render (free plan, sleeps after ~15 minutes idle)
+- Database: TiDB Cloud Serverless
+
 **Backend**
 - Node.js + Express
-- MySQL (via mysql2)
+- MySQL-compatible database (via mysql2): TiDB Serverless in production, MySQL locally
 - JWT authentication + bcrypt password hashing
 - Spotify OAuth (Authorization Code flow)
 
@@ -103,21 +128,24 @@ moodtunes-main/
     ├── history.html
     ├── stats.html
     ├── login.html, reset.html
+    ├── wrapped.html                # year-end wrapped story slides
     ├── offline.html                # shown when there's no connection
     ├── sw.js                       # service worker: offline copies, reminder notifications
     ├── manifest.json               # installable app
     ├── css/
     │   ├── style.css               # base styles
-    │   ├── mobile.css              # phone layout
-    │   ├── motion/                 # themes, animations and most of the current look, in 7 parts
+    │   ├── motion/                 # themes, animations and most of the current look, in 8 parts
     │   │   ├── 01-foundation.css   #   mood colours, now playing, skeletons, toasts, session ring
     │   │   ├── 02-app-shell.css    #   empty states, focus, tab bar, icons, backgrounds
     │   │   ├── 03-themes.css       #   default violet glass, album art, clean light
     │   │   ├── 04-pages.css        #   journal, sessions, playlists, notes, summary
     │   │   ├── 05-phone-layouts.css#   phone layouts for history, stats and song logs
     │   │   ├── 06-polish.css       #   hover, warm editorial, scroll hints, phone sizes, fonts
-    │   │   └── 07-features.css     #   filters, recap, check-in, accessibility, ocean, insights
+    │   │   ├── 07-features.css     #   filters, recap, check-in, accessibility, ocean, insights, on this day
+    │   │   └── 08-mobile.css       #   every phone rule (<= 768px), button press feedback
     │   ├── auth.css                # login + reset
+    │   ├── finish.css              # final layer: card depth, headings, art glow, page fades, graph + tick animations
+    │   ├── wrapped.css             # year-end wrapped slides
     │   └── history.css, playlists.css, session.css, stats.css
     └── js/
         ├── api.js                  # backend calls, play counting, open in spotify
@@ -127,6 +155,8 @@ moodtunes-main/
         ├── app.js                  # journal page
         ├── playlists.js, session.js, history.js, stats.js
         ├── recap.js                # monthly recap on the stats page
+        ├── wrapped.js              # year-end wrapped (slides, listener type, share image)
+        ├── finish.js               # art-colour glow, count-up numbers, graph draw-in
         ├── auth.js                 # login / sign up / reset
         └── config.js, index.js
 ```
@@ -137,6 +167,21 @@ moodtunes-main/
 
 | Table | Description |
 |---|---|
+| `User` | id, username, email, password (hashed), spotify_access_token, spotify_refresh_token |
+| `Log` | id, user_id, song_id, title, artist, album_art, spotify_url, mood, play_count, note, context, log_date, first_logged, last_logged. One row per song, mood and day (unique on user_id + song_id + mood + log_date) |
+| `Session` | id, user_id, mood, start_time, end_time, status |
+| `SessionLog` | id, session_id, song_id, title, artist, album_art, spotify_url, played_at |
+| `SessionPlaylist` | Spotify playlists saved from sessions |
+| `SpotifyPlaylist` | id, user_id, mood, playlist_id (unique on user_id + mood) |
+| `PlaylistOrder`, `PlaylistRemoved` | your drag-and-drop order and removed songs for each mood playlist |
+| `CustomMood`, `HiddenMood` | moods you add (name, emoji, colour) and moods you hide |
+| `PlayLaunch` | tracks songs opened in Spotify so play counts stay accurate |
+| `PasswordReset` | one-time reset tokens |
+| `AppSetting`, `ReminderSub` | saved push keys and each user's daily check-in subscription |
+
+Most tables are created or upgraded automatically when the backend starts. The upgrade check is one quick query once the database is up to date, so server start-up stays fast. `CustomMood` is not created automatically, so create it once with `CREATE TABLE IF NOT EXISTS CustomMood (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, name VARCHAR(50) NOT NULL, emoji VARCHAR(16), color VARCHAR(7))`.
+
+---|---|
 | `User` | id, username, email, password (hashed), spotify_access_token, spotify_refresh_token |
 | `Log` | id, user_id, song_id, title, artist, album_art, spotify_url, mood, play_count, note, first_logged, last_logged |
 | `Session` | id, user_id, mood, start_time, end_time, status |
@@ -179,12 +224,15 @@ node configs/createSchema.js
 node configs/initTables.js
 ```
 
+Using a hosted database (like TiDB Serverless) instead? Create the database there, run the same scripts against it, and use its host, port, user and password in `.env`. TiDB needs TLS, which `services/db.js` turns on automatically for non-local hosts.
+
 ### 3. Configure environment variables
 
 Create a `.env` file in `backend/`:
 
 ```env
 DB_HOST=localhost
+DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=your_mysql_password
 DB_DATABASE=moodtunes
@@ -245,6 +293,23 @@ The frontend runs on `http://127.0.0.1:8080` and the backend on `http://localhos
 
 ---
 
+## Deploying
+
+- **Database:** a TiDB Cloud Serverless cluster (free). Put its host, port, user, password and database name in Render's environment variables.
+- **Backend (Render):** a Web Service from the `backend/` folder, start command `node index.js`. Set the `.env` values above, plus `APP_URL` (your Vercel address) and the Spotify redirect URI for the Render address, and add that redirect URI in the Spotify dashboard.
+- **Frontend (Vercel):** import the repo with `moodtunes/` as the root directory (no build step). The backend address is set once at the top of `js/api.js` (`BACKEND_URL`) and in `js/config.js` (`HEALTH_URL`).
+- After changing cached files, bump `VERSION` in `moodtunes/sw.js` so installed copies refresh.
+
+### Server wake-up
+
+Render's free plan puts the backend to sleep after about 15 minutes with no visitors, and waking it takes 30-60 seconds. What the app does about it:
+- The first request after a pause shows a "waking up the server" pill, and the app retries until the server answers
+- Login and sign-up keep retrying (up to about 100 seconds) instead of failing straight away, and the login page starts waking the server as soon as it opens
+- The backend's start-up database check is a single query once the schema is current
+- `.github/workflows/keep-awake.yml` pings the server every 10 minutes, but GitHub often runs scheduled jobs late, so for a reliable fix also point a free uptime monitor (UptimeRobot, cron-job.org) at `/api/health` every 5 minutes, or use a paid Render instance
+
+---
+
 ## How it works
 
 ### Authentication
@@ -277,12 +342,15 @@ During a session, moodtunes takes your most-played songs in the current mood, lo
 
 ## Future improvements
 
-- [ ] PWA support for installing on mobile
-- [ ] Deploy frontend to GitHub Pages / Vercel
-- [ ] Deploy backend to Render
-- [ ] Hosted MySQL database
-- [ ] Zodiac/cosmos-themed mood visualization
-- [ ] Screenshots and demo walkthrough
+- [x] PWA support for installing on mobile
+- [x] Deploy frontend to Vercel, backend to Render, hosted database on TiDB
+- [x] Year-end wrapped
+- [ ] Demo mode with sample data, so visitors can try it without an account
+- [ ] Mood calendar heatmap for the whole year
+- [ ] Weekly mood poster to share
+- [ ] Mood forecast from your weekday and time-of-day patterns
+- [ ] Song memories: show your old note when you replay a song
+- [ ] Screenshots and a demo walkthrough in this README
 
 ---
 
