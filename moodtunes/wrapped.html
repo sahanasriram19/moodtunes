@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="dark" />
+  <style>html{background:#0b0615;color-scheme:dark}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#140b26" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="moodtunes" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="images/favicon.png" />
+  <title>Your year, wrapped</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://moodtunes-2avk.onrender.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&amp;display=swap" />
+  <link rel="stylesheet" href="css/wrapped.css" />
+</head>
+<body data-page="wrapped">
+  <div class="wr" id="wr">
+    <button type="button" class="wr-arrow prev" id="wr-prev" aria-label="previous">‹</button>
+
+    <div class="wr-card" id="wr-card" role="region" aria-label="your year, wrapped">
+      <div class="wr-bg" aria-hidden="true"></div>
+      <header class="wr-top">
+        <div class="wr-bars" id="wr-bars" aria-hidden="true"></div>
+        <div class="wr-row">
+          <span class="wr-brand">moodtunes</span>
+          <div class="wr-tools">
+            <button type="button" class="wr-tool" id="wr-pause" aria-label="pause" title="pause / play">❚❚</button>
+            <a class="wr-tool" id="wr-close" href="stats.html" aria-label="close" title="close">✕</a>
+          </div>
+        </div>
+      </header>
+      <div class="wr-stage" id="wr-stage" aria-live="polite"></div>
+      <div class="wr-load" id="wr-load">getting your year ready…</div>
+    </div>
+
+    <button type="button" class="wr-arrow next" id="wr-next" aria-label="next">›</button>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/mood.js"></script>
+  <script src="js/wrapped.js"></script>
+</body>
+</html>

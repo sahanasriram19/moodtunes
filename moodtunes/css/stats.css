@@ -747,6 +747,16 @@ html body .stats-summary > .stats-sentence {
   white-space: nowrap;
 }
 
+/* the year-end wrapped: sits under the monthly recap button */
+.stats-summary > .wrapped-open-btn {
+  grid-row: 2;
+  margin-top: 10px;
+  justify-content: center;
+  text-decoration: none;
+  background: linear-gradient(135deg, #b471ff, #ff9fcf);
+  color: #fff;
+}
+
 .stats-summary > .insights-card {
   grid-column: 1 / -1;
   margin-top: 18px;

@@ -9,18 +9,18 @@
 //
 // bump VERSION only if you want to force-clear everyone's saved copies
 
-var VERSION = 'v4';   // v3: motion.css split into css/motion/
+var VERSION = 'v5';   // v3: motion.css split into css/motion/
 var CACHE = 'moodtunes-' + VERSION;
 var FONT_CACHE = 'moodtunes-fonts';
 
 var APP_SHELL = [
-  'index.html', 'playlists.html', 'session.html', 'history.html', 'stats.html', 'login.html', 'reset.html', 'offline.html',
+  'index.html', 'playlists.html', 'session.html', 'history.html', 'stats.html', 'wrapped.html', 'login.html', 'reset.html', 'offline.html',
   'manifest.json',
   'css/style.css',
   'css/motion/01-foundation.css', 'css/motion/02-app-shell.css', 'css/motion/03-themes.css', 'css/motion/04-pages.css', 'css/motion/05-phone-layouts.css', 'css/motion/06-polish.css', 'css/motion/07-features.css', 'css/motion/08-mobile.css', 'css/session.css', 'css/history.css',
-  'css/playlists.css', 'css/stats.css', 'css/auth.css',
+  'css/playlists.css', 'css/stats.css', 'css/wrapped.css', 'css/auth.css',
   'js/config.js', 'js/api.js', 'js/mood.js', 'js/app.js', 'js/session.js', 'js/history.js',
-  'js/playlists.js', 'js/stats.js', 'js/recap.js', 'js/help.js', 'js/intro.js', 'js/profile.js', 'js/auth.js',
+  'js/playlists.js', 'js/stats.js', 'js/recap.js', 'js/wrapped.js', 'js/help.js', 'js/intro.js', 'js/profile.js', 'js/auth.js',
   'images/moodtunes_logo.png', 'images/favicon.png',
   'assets/icon-192.png', 'assets/icon-512.png', 'assets/apple-touch-icon.png'
 ];
