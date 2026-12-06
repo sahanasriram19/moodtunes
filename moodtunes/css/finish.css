@@ -1,0 +1,117 @@
+/* finish.css — the finishing layer: softer depth, calmer headings, a visible keyboard focus,
+   smooth page-to-page fades, and album-art colour on song cards (js/finish.js).
+   loaded LAST on every app page, so it only refines; delete this file to go back to before. */
+
+:root {
+  /* one type scale, for anything new to use */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --lift: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  --lift-hover: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+  --hair: rgba(255, 255, 255, 0.14);
+}
+:root[data-theme="light"] {
+  --lift: 0 1px 2px rgba(40, 20, 80, 0.06), 0 10px 28px -16px rgba(40, 20, 80, 0.25);
+  --lift-hover: 0 2px 4px rgba(40, 20, 80, 0.08), 0 16px 34px -16px rgba(40, 20, 80, 0.3);
+  --hair: rgba(40, 20, 80, 0.14);
+}
+
+/* ── pages fade into each other instead of flashing ───── */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.14s ease both pl-out; }
+::view-transition-new(root) { animation: 0.24s var(--ease-out, ease) both pl-in; }
+@keyframes pl-out { to { opacity: 0; } }
+@keyframes pl-in { from { opacity: 0; } }
+
+/* ── a clear focus ring for keyboard users ────────────── */
+:where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--mood, #b471ff) 70%, #fff);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+/* ── cards: a soft top edge and a deeper shadow ───────── */
+.stats-card,
+.log-card,
+.song-history-card,
+.session-history-card,
+.otd-card,
+.flashback-card,
+.insights-card,
+.playlist-card,
+.pl-card {
+  box-shadow: var(--lift);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .log-card,
+  .song-history-card,
+  .session-history-card,
+  .playlist-card,
+  .pl-card {
+    transition: transform 0.25s var(--ease-out, ease), box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .log-card:hover,
+  .song-history-card:hover,
+  .session-history-card:hover,
+  .playlist-card:hover,
+  .pl-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--lift-hover);
+  }
+}
+
+/* ── headings: calmer, with a hairline running after the day name ── */
+#logs-list .timeline-date,
+#timeline .timeline-date {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+#logs-list .timeline-date::after,
+#timeline .timeline-date::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--hair), transparent);
+}
+
+.stats-sentence,
+.history-sentence {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.stats-card-title,
+.song-search-section h2,
+.section-title {
+  letter-spacing: -0.01em;
+}
+
+/* ── stats: a short card stays short (the last card used to stretch to fill the column) ── */
+@media (min-width: 769px) {
+  .stats-col > :last-child { flex-grow: 0; }
+}
+
+/* ── album-art colour: each cover gets a glow in its own main colour (set by js/finish.js) ── */
+.log-card[style*="--art"] .song-art {
+  box-shadow: 0 6px 22px -4px color-mix(in srgb, var(--art) 75%, transparent), 0 0 0 1px color-mix(in srgb, var(--art) 35%, transparent);
+  transition: box-shadow 0.4s ease;
+}
+
+/* ── small details ────────────────────────────────────── */
+::selection { background: color-mix(in srgb, var(--mood, #b471ff) 45%, transparent); color: #fff; }
+html { scrollbar-color: rgba(255, 255, 255, 0.22) transparent; scrollbar-width: thin; }
+img { -webkit-user-drag: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .log-card:hover, .song-history-card:hover, .session-history-card:hover { transform: none; }
+}
